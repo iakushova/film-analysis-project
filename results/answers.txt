@@ -1,0 +1,18 @@
+MOVIE DATA ANALYSIS
+========================================
+
+Number of films: 4716
+Average rating: 6.18
+Average runtime: 107.80 minutes
+Top-rated genre: Western (6.93)
+Genre with highest average popularity: Science Fiction (42.05)
+Most popular movie: Minions
+Year with highest average rating (at least 10 films): 1964.0
+
+Comedy and Drama comparison:
+Comedy: 5.96
+Drama: 6.51
+
+Average estimated profit: 80639322.28
+
+Note: Estimated profit is revenue minus production budget, not actual net profit.
