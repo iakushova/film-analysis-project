@@ -58,3 +58,7 @@ TMDb 5000 Movie Dataset.
 
 Таблица и фильтры:
 ![Таблица и фильтры](dashboard/screenshots/dashboard_table_filters.png)
+
+## Дополнительная документация
+
+Подробное описание файлов и папок проекта находится в [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md).
