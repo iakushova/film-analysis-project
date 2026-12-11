@@ -50,3 +50,11 @@ TMDb 5000 Movie Dataset.
 ### Публичный дашборд
 
 [Открыть дашборд DataLens](https://datalens.yandex/2k71isb3tityl?_share_link=public)
+
+### Скриншоты дашборда
+
+Графики:
+![Графики дашборда](dashboard/screenshots/dashboard_charts.png)
+
+Таблица и фильтры:
+![Таблица и фильтры](dashboard/screenshots/dashboard_table_filters.png)
