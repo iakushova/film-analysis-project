@@ -9,7 +9,7 @@ OUTPUT_FILE = PROJECT_DIR / "data" / "movies_analysis.csv"
 
 
 def get_main_genre(genres_text):
-    """Возвращает первый жанр фильма."""
+    """Returns the first movie genre."""
     try:
         genres = json.loads(genres_text)
         if genres:
@@ -21,7 +21,7 @@ def get_main_genre(genres_text):
 
 
 def get_release_parts(date_text):
-    """Получает год и месяц выхода фильма."""
+    """Returns release year and month."""
     try:
         year, month, day = date_text.split("-")
         return int(year), int(month)
@@ -30,7 +30,7 @@ def get_release_parts(date_text):
 
 
 def load_movies():
-    """Читает CSV и подготавливает данные о фильмах."""
+    """Reads and prepares movie data."""
     movies = []
 
     with open(DATA_FILE, "r", encoding="utf-8") as file:
@@ -46,7 +46,7 @@ def load_movies():
                 popularity = float(row["popularity"] or 0)
                 budget = float(row["budget"] or 0)
                 revenue = float(row["revenue"] or 0)
-            except ValueError:
+            except (ValueError, TypeError):
                 continue
 
             if year == 0 or runtime <= 0 or rating <= 0:
@@ -76,10 +76,14 @@ def load_movies():
 
 
 def save_movies(movies):
-    """Сохраняет подготовленные данные в новый CSV."""
-    fieldnames = list(movies[0].keys())
+    """Saves prepared data to a new CSV."""
+    fieldnames = [
+        "title", "main_genre", "release_year", "release_month",
+        "runtime", "vote_average", "vote_count", "popularity",
+        "budget", "revenue", "estimated_profit"
+    ]
 
-    with open(OUTPUT_FILE, "w", encoding="utf-8", newline="") as file:
+    with open(OUTPUT_FILE, "w", encoding="utf-8-sig", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(movies)

@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
 
+
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 DATA_FILE = PROJECT_DIR / "data" / "movies_analysis.csv"
 RESULTS_FILE = PROJECT_DIR / "results" / "answers.txt"
@@ -16,8 +17,10 @@ def load_data():
     """Загружает подготовленные данные о фильмах."""
     movies = []
 
-    with open(DATA_FILE, "r", encoding="utf-8") as file:
+    with open(DATA_FILE, "r", encoding="utf-8-sig") as file:
         reader = csv.DictReader(file)
+
+        print("CSV columns:", reader.fieldnames)
 
         for row in reader:
             for column in [
@@ -25,7 +28,7 @@ def load_data():
                 "vote_count", "popularity", "budget",
                 "revenue", "estimated_profit"
             ]:
-                row[column] = float(row[column])
+                row[column] = float(row[column] or 0)
 
             movies.append(row)
 
@@ -164,7 +167,7 @@ def create_charts(movies, yearly_ratings, genre_ratings):
     fig.savefig(CHARTS_DIR / "rating_distribution.png")
     plt.close(fig)
 
-    # 4. Диаграмма рассеяния: продолжительность и рейтинг
+    # 4. Диаграмма рассеяния
     runtimes = [
         float(movie["runtime"]) for movie in movies
     ]
@@ -179,7 +182,7 @@ def create_charts(movies, yearly_ratings, genre_ratings):
 
 
 def write_answers(movies, yearly_ratings, genre_ratings):
-    """Записывает результаты исследования в текстовый файл."""
+    """Записывает результаты исследования."""
     RESULTS_FILE.parent.mkdir(exist_ok=True)
 
     ratings = [
@@ -202,19 +205,42 @@ def write_answers(movies, yearly_ratings, genre_ratings):
         group_values(movies, "main_genre", "vote_average")
     )
 
-    top_movie = max(movies, key=lambda movie: float(movie["popularity"]))
+    # Определяем название столбца с фильмами
+    possible_title_columns = [
+        "title", "original_title", "movie_title"
+    ]
+
+    title_column = next(
+        (
+            column for column in possible_title_columns
+            if column in movies[0]
+        ),
+        None
+    )
+
+    if title_column is None:
+        raise ValueError(
+            "Не найден столбец с названием фильма. "
+            "Проверь CSV columns в консоли."
+        )
+
+    top_movie = max(
+        movies,
+        key=lambda movie: float(movie["popularity"])
+    )
 
     comedy_drama = compare_two_genres(
         movies, "Comedy", "Drama"
     )
 
     yearly_counts = defaultdict(int)
+
     for movie in movies:
         yearly_counts[int(movie["release_year"])] += 1
 
     valid_years = [
         year for year in yearly_ratings
-        if yearly_counts[year] >= 10
+        if yearly_counts[int(year)] >= 10
     ]
 
     best_year = max(
@@ -235,7 +261,9 @@ def write_answers(movies, yearly_ratings, genre_ratings):
 
         file.write(f"Number of films: {len(movies)}\n")
         file.write(f"Average rating: {average(ratings):.2f}\n")
-        file.write(f"Average runtime: {average(runtimes):.2f} minutes\n")
+        file.write(
+            f"Average runtime: {average(runtimes):.2f} minutes\n"
+        )
 
         file.write(
             f"Top-rated genre: {top_rating_genre} "
@@ -247,7 +275,9 @@ def write_answers(movies, yearly_ratings, genre_ratings):
             f"{top_popular_genre} ({top_popularity:.2f})\n"
         )
 
-        file.write(f"Most popular movie: {top_movie['title']}\n")
+        file.write(
+            f"Most popular movie: {top_movie[title_column]}\n"
+        )
 
         if best_year is not None:
             file.write(
@@ -275,6 +305,9 @@ def main():
     """Запускает весь анализ."""
     movies = load_data()
 
+    if not movies:
+        raise ValueError("В CSV нет данных о фильмах.")
+
     yearly_groups = group_values(
         movies, "release_year", "vote_average"
     )
@@ -286,7 +319,7 @@ def main():
     yearly_ratings = calculate_averages(yearly_groups)
     genre_ratings = calculate_averages(genre_groups)
 
-    print("MOVIE ANALYSIS")
+    print("\nMOVIE ANALYSIS")
     print("Number of films:", len(movies))
     print("Average rating:", round(average([
         float(movie["vote_average"]) for movie in movies
